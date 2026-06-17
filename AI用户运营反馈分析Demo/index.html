@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI 用户反馈自动化分析工作流</title>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --panel: #ffffff;
+      --ink: #172033;
+      --muted: #667085;
+      --line: #dce2ee;
+      --blue: #2563eb;
+      --cyan: #0891b2;
+      --green: #0f9f6e;
+      --orange: #d97706;
+      --red: #dc2626;
+      --violet: #7c3aed;
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.55;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 252px minmax(0, 1fr);
+    }
+
+    aside {
+      background: #111827;
+      color: #eef2ff;
+      padding: 24px 18px;
+    }
+
+    .brand {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .brand-sub {
+      color: #bdc7dc;
+      font-size: 13px;
+      margin-bottom: 26px;
+    }
+
+    .nav {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 28px;
+    }
+
+    .nav-item {
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 14px;
+      color: #d8deed;
+    }
+
+    .nav-item.active {
+      background: #25324b;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .side-note {
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 12px;
+      color: #cbd5e1;
+      font-size: 13px;
+    }
+
+    main {
+      padding: 24px;
+      overflow: auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 25px;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 860px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button, select {
+      height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+      padding: 0 12px;
+      font-weight: 700;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button.primary {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .kpi-label {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 25px;
+      font-weight: 850;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.58fr) minmax(340px, 0.9fr);
+      gap: 16px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 17px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      border-bottom: 1px solid #e9edf5;
+      padding: 10px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: #f9fafc;
+      color: #475467;
+      z-index: 1;
+    }
+
+    .feedback-cell {
+      min-width: 260px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      background: #eef2ff;
+      color: #334155;
+    }
+
+    .p1 { background: #fee2e2; color: var(--red); }
+    .p2 { background: #ffedd5; color: var(--orange); }
+    .p3 { background: #dcfce7; color: var(--green); }
+    .negative { background: #fee2e2; color: var(--red); }
+    .neutral { background: #e0f2fe; color: var(--cyan); }
+    .positive { background: #dcfce7; color: var(--green); }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .flow-step {
+      border: 1px solid #e6ebf4;
+      background: #fbfcff;
+      border-radius: 8px;
+      padding: 12px;
+      min-height: 112px;
+    }
+
+    .flow-no {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #dbeafe;
+      color: var(--blue);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .flow-step strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .flow-step span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .chart {
+      display: grid;
+      gap: 9px;
+      margin-top: 10px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 92px 1fr 32px;
+      gap: 8px;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .bar-track {
+      height: 10px;
+      background: #eef2f7;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar {
+      height: 100%;
+      background: var(--violet);
+      border-radius: 999px;
+    }
+
+    .report {
+      display: grid;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .report-item {
+      padding: 10px 12px;
+      border-radius: 6px;
+      border-left: 4px solid var(--blue);
+      background: #f8fbff;
+      font-size: 14px;
+    }
+
+    .tag-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .tag-cloud .pill {
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    @media (max-width: 1100px) {
+      .app { grid-template-columns: 1fr; }
+      aside { display: none; }
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid { grid-template-columns: 1fr; }
+      .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .table-wrap { overflow-x: auto; }
+      table { min-width: 1080px; }
+    }
+
+    @media (max-width: 640px) {
+      main { padding: 16px; }
+      .topbar { flex-direction: column; }
+      .kpis { grid-template-columns: 1fr; }
+      .flow { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand">AI 用户运营工作流</div>
+      <div class="brand-sub">反馈收集、AI 分析、运营日报</div>
+      <nav class="nav">
+        <div class="nav-item active">反馈分析看板</div>
+        <div class="nav-item">用户分层</div>
+        <div class="nav-item">运营日报</div>
+        <div class="nav-item">需求池沉淀</div>
+      </nav>
+      <div class="side-note">
+        适合产品运营/用户运营面试展示：重点说明如何把零散反馈变成可跟进事项。
+      </div>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <div>
+          <h1>AI 用户反馈自动化分析工作流</h1>
+          <div class="subtitle">
+            模拟飞书多维表格收集用户反馈，并通过大模型自动识别分类、情绪、优先级、负责人和运营动作。
+          </div>
+        </div>
+        <div class="actions">
+          <button id="runBtn" class="primary">运行 AI 分析</button>
+          <button id="resetBtn">重置筛选</button>
+        </div>
+      </div>
+
+      <section class="flow">
+        <div class="flow-step">
+          <div class="flow-no">1</div>
+          <strong>反馈收集</strong>
+          <span>App、社群、客服、问卷、活动评论统一进入反馈表。</span>
+        </div>
+        <div class="flow-step">
+          <div class="flow-no">2</div>
+          <strong>AI 结构化</strong>
+          <span>识别分类、情绪、用户阶段、优先级和负责人。</span>
+        </div>
+        <div class="flow-step">
+          <div class="flow-no">3</div>
+          <strong>运营动作</strong>
+          <span>生成引导优化、召回触达、活动改进等建议。</span>
+        </div>
+        <div class="flow-step">
+          <div class="flow-no">4</div>
+          <strong>日报复盘</strong>
+          <span>汇总高频问题、风险反馈和待跟进事项。</span>
+        </div>
+      </section>
+
+      <section class="kpis">
+        <div class="panel">
+          <div class="kpi-label">反馈总数</div>
+          <div class="kpi-value" id="totalCount">0</div>
+        </div>
+        <div class="panel">
+          <div class="kpi-label">P1 重点反馈</div>
+          <div class="kpi-value" id="p1Count">0</div>
+        </div>
+        <div class="panel">
+          <div class="kpi-label">负面反馈占比</div>
+          <div class="kpi-value" id="negativeRate">0%</div>
+        </div>
+        <div class="panel">
+          <div class="kpi-label">覆盖用户阶段</div>
+          <div class="kpi-value" id="stageCount">0</div>
+        </div>
+        <div class="panel">
+          <div class="kpi-label">待跟进负责人</div>
+          <div class="kpi-value" id="ownerCount">0</div>
+        </div>
+      </section>
+
+      <div class="grid">
+        <section class="panel">
+          <div class="section-head">
+            <h2>用户反馈分析表</h2>
+            <div class="filters">
+              <select id="priorityFilter">
+                <option value="">全部优先级</option>
+                <option value="P1">P1</option>
+                <option value="P2">P2</option>
+                <option value="P3">P3</option>
+              </select>
+              <select id="stageFilter">
+                <option value="">全部用户阶段</option>
+              </select>
+              <select id="categoryFilter">
+                <option value="">全部分类</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>来源</th>
+                  <th>用户阶段</th>
+                  <th class="feedback-cell">原始反馈</th>
+                  <th>AI 分类</th>
+                  <th>情绪</th>
+                  <th>优先级</th>
+                  <th>负责人</th>
+                  <th>运营动作建议</th>
+                </tr>
+              </thead>
+              <tbody id="feedbackRows"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section>
+          <div class="panel">
+            <div class="section-head">
+              <h2>问题分类分布</h2>
+            </div>
+            <div id="categoryChart" class="chart"></div>
+          </div>
+
+          <div class="panel" style="margin-top:16px">
+            <div class="section-head">
+              <h2>用户阶段分布</h2>
+            </div>
+            <div id="stageChart" class="chart"></div>
+          </div>
+
+          <div class="panel" style="margin-top:16px">
+            <div class="section-head">
+              <h2>运营日报摘要</h2>
+            </div>
+            <div id="reportList" class="report"></div>
+          </div>
+
+          <div class="panel" style="margin-top:16px">
+            <div class="section-head">
+              <h2>沉淀标签</h2>
+            </div>
+            <div id="tagCloud" class="tag-cloud"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const feedback = [
+      { id: "U001", source: "App内反馈", userStage: "新用户", text: "刚注册后不知道第一步该做什么，页面上按钮很多，有点迷茫。", scenario: "新手引导" },
+      { id: "U002", source: "社群反馈", userStage: "活跃用户", text: "活动规则写得太复杂了，看了半天才知道怎么参与，希望能简单一点。", scenario: "活动参与" },
+      { id: "U003", source: "客服记录", userStage: "付费用户", text: "购买会员后权益入口不明显，我找了好久才找到专属内容。", scenario: "会员权益" },
+      { id: "U004", source: "问卷反馈", userStage: "流失风险用户", text: "最近推送太频繁了，而且内容和我兴趣不太相关，所以想关掉通知。", scenario: "消息推送" },
+      { id: "U005", source: "活动评论", userStage: "新用户", text: "新人任务奖励挺好，但是完成路径有点长，中途不知道还差几步。", scenario: "新人任务" },
+      { id: "U006", source: "App内反馈", userStage: "活跃用户", text: "搜索结果经常不准，输入关键词后出来很多无关内容。", scenario: "搜索体验" },
+      { id: "U007", source: "社群反馈", userStage: "付费用户", text: "希望会员能有更清楚的成长等级和专属福利，现在感觉付费感知不强。", scenario: "会员运营" },
+      { id: "U008", source: "客服记录", userStage: "沉默用户", text: "之前参加过活动，后来没有再收到相关提醒，就慢慢不用了。", scenario: "用户召回" },
+      { id: "U009", source: "问卷反馈", userStage: "活跃用户", text: "内容标签不够细，我想看效率工具相关内容，但推荐里经常混入娱乐内容。", scenario: "内容推荐" },
+      { id: "U010", source: "活动评论", userStage: "新用户", text: "活动海报挺吸引人，但点进去后不知道奖品什么时候发放。", scenario: "活动转化" },
+      { id: "U011", source: "App内反馈", userStage: "流失风险用户", text: "页面加载有时候比较慢，等太久就直接退出了。", scenario: "性能体验" },
+      { id: "U012", source: "社群反馈", userStage: "活跃用户", text: "如果能把我的收藏内容自动整理成专题就好了，后续查找会方便很多。", scenario: "内容管理" },
+      { id: "U013", source: "客服记录", userStage: "付费用户", text: "会员到期提醒只提前一天，来不及考虑是否续费，希望提前一些。", scenario: "会员续费" },
+      { id: "U014", source: "问卷反馈", userStage: "沉默用户", text: "不是不想用，而是不知道这个产品最近有什么新功能。", scenario: "功能触达" },
+      { id: "U015", source: "活动评论", userStage: "新用户", text: "邀请好友奖励不错，但不知道邀请成功后在哪里看进度。", scenario: "裂变活动" }
+    ];
+
+    function analyze(item) {
+      const text = item.text + item.scenario;
+
+      if (text.includes("注册") || text.includes("第一步") || text.includes("新手")) {
+        return { category: "新手引导", priority: "P1", sentiment: "负面", owner: "产品", action: "优化首屏任务路径，增加新手引导卡片和默认推荐动作。" };
+      }
+      if (text.includes("规则") || text.includes("奖品") || text.includes("邀请")) {
+        return { category: "活动转化", priority: "P2", sentiment: "中性", owner: "运营", action: "简化活动规则，增加进度展示、奖励发放时间和常见问题说明。" };
+      }
+      if (text.includes("会员") || text.includes("权益") || text.includes("续费")) {
+        return { category: "会员运营", priority: text.includes("入口") ? "P1" : "P2", sentiment: text.includes("不明显") ? "负面" : "中性", owner: "运营", action: "强化会员权益入口、成长等级和续费提醒，提升付费价值感。" };
+      }
+      if (text.includes("推送") || text.includes("通知")) {
+        return { category: "消息推送", priority: "P1", sentiment: "负面", owner: "运营", action: "按兴趣标签调整推送策略，降低低相关内容触达频次。" };
+      }
+      if (text.includes("搜索") || text.includes("标签") || text.includes("推荐")) {
+        return { category: "内容推荐", priority: "P1", sentiment: "负面", owner: "产品", action: "细化内容标签体系，优化搜索排序和推荐匹配规则。" };
+      }
+      if (text.includes("加载") || text.includes("退出")) {
+        return { category: "性能体验", priority: "P1", sentiment: "负面", owner: "研发", action: "排查核心页面加载耗时，补充性能监控和降级方案。" };
+      }
+      if (text.includes("没有再收到") || text.includes("新功能")) {
+        return { category: "用户召回", priority: "P2", sentiment: "中性", owner: "运营", action: "建立沉默用户召回链路，推送新功能月报和相关活动提醒。" };
+      }
+      if (text.includes("收藏") || text.includes("专题")) {
+        return { category: "需求池", priority: "P3", sentiment: "正面", owner: "产品", action: "沉淀为长期需求，评估收藏内容自动分组和专题化能力。" };
+      }
+      return { category: "体验优化", priority: "P2", sentiment: "中性", owner: "运营", action: "补充用户路径记录，持续观察反馈频次。" };
+    }
+
+    let rowsData = feedback.map(item => ({ ...item, ...analyze(item) }));
+
+    const rowsEl = document.getElementById("feedbackRows");
+    const priorityFilter = document.getElementById("priorityFilter");
+    const stageFilter = document.getElementById("stageFilter");
+    const categoryFilter = document.getElementById("categoryFilter");
+
+    function countBy(key) {
+      return rowsData.reduce((acc, item) => {
+        acc[item[key]] = (acc[item[key]] || 0) + 1;
+        return acc;
+      }, {});
+    }
+
+    function renderFilters() {
+      const stages = [...new Set(rowsData.map(item => item.userStage))];
+      const categories = [...new Set(rowsData.map(item => item.category))];
+
+      stageFilter.innerHTML = '<option value="">全部用户阶段</option>' + stages.map(value => `<option value="${value}">${value}</option>`).join("");
+      categoryFilter.innerHTML = '<option value="">全部分类</option>' + categories.map(value => `<option value="${value}">${value}</option>`).join("");
+    }
+
+    function sentimentClass(value) {
+      if (value === "负面") return "negative";
+      if (value === "正面") return "positive";
+      return "neutral";
+    }
+
+    function renderTable() {
+      const priority = priorityFilter.value;
+      const stage = stageFilter.value;
+      const category = categoryFilter.value;
+
+      const filtered = rowsData.filter(item => {
+        return (!priority || item.priority === priority)
+          && (!stage || item.userStage === stage)
+          && (!category || item.category === category);
+      });
+
+      rowsEl.innerHTML = filtered.map(item => `
+        <tr>
+          <td>${item.id}</td>
+          <td>${item.source}</td>
+          <td><span class="pill">${item.userStage}</span></td>
+          <td class="feedback-cell">${item.text}<br><span class="muted">${item.scenario}</span></td>
+          <td><span class="pill">${item.category}</span></td>
+          <td><span class="pill ${sentimentClass(item.sentiment)}">${item.sentiment}</span></td>
+          <td><span class="pill ${item.priority.toLowerCase()}">${item.priority}</span></td>
+          <td>${item.owner}</td>
+          <td>${item.action}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderKpis() {
+      const negative = rowsData.filter(item => item.sentiment === "负面").length;
+      document.getElementById("totalCount").textContent = rowsData.length;
+      document.getElementById("p1Count").textContent = rowsData.filter(item => item.priority === "P1").length;
+      document.getElementById("negativeRate").textContent = Math.round(negative / rowsData.length * 100) + "%";
+      document.getElementById("stageCount").textContent = new Set(rowsData.map(item => item.userStage)).size;
+      document.getElementById("ownerCount").textContent = new Set(rowsData.map(item => item.owner)).size;
+    }
+
+    function renderChart(targetId, key, color) {
+      const counts = countBy(key);
+      const max = Math.max(...Object.values(counts));
+      document.getElementById(targetId).innerHTML = Object.entries(counts)
+        .sort((a, b) => b[1] - a[1])
+        .map(([name, value]) => `
+          <div class="bar-row">
+            <div>${name}</div>
+            <div class="bar-track"><div class="bar" style="width:${Math.round(value / max * 100)}%; background:${color}"></div></div>
+            <div>${value}</div>
+          </div>
+        `).join("");
+    }
+
+    function renderReport() {
+      const p1 = rowsData.filter(item => item.priority === "P1");
+      const negative = rowsData.filter(item => item.sentiment === "负面");
+      const topCategory = Object.entries(countBy("category")).sort((a, b) => b[1] - a[1])[0];
+      const topStage = Object.entries(countBy("userStage")).sort((a, b) => b[1] - a[1])[0];
+
+      const report = [
+        `今日共收集 ${rowsData.length} 条用户反馈，其中 P1 重点反馈 ${p1.length} 条，建议优先进入产品/运营复盘。`,
+        `负面反馈 ${negative.length} 条，主要集中在新手引导、内容推荐、消息推送和性能体验等环节。`,
+        `最高频分类为“${topCategory[0]}”，共 ${topCategory[1]} 条；反馈最多的用户阶段为“${topStage[0]}”。`,
+        `下一步建议：优化新手首步引导，简化活动规则，细化内容标签，建立沉默用户召回和会员续费提醒链路。`
+      ];
+
+      document.getElementById("reportList").innerHTML = report.map(item => `<div class="report-item">${item}</div>`).join("");
+    }
+
+    function renderTags() {
+      const tags = ["新手引导", "活动转化", "会员运营", "内容推荐", "用户召回", "消息推送", "需求池", "日报自动化", "飞书多维表格", "大模型分析"];
+      document.getElementById("tagCloud").innerHTML = tags.map(tag => `<span class="pill">${tag}</span>`).join("");
+    }
+
+    function renderAll() {
+      renderFilters();
+      renderTable();
+      renderKpis();
+      renderChart("categoryChart", "category", "#7c3aed");
+      renderChart("stageChart", "userStage", "#0891b2");
+      renderReport();
+      renderTags();
+    }
+
+    priorityFilter.addEventListener("change", renderTable);
+    stageFilter.addEventListener("change", renderTable);
+    categoryFilter.addEventListener("change", renderTable);
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      priorityFilter.value = "";
+      stageFilter.value = "";
+      categoryFilter.value = "";
+      renderTable();
+    });
+
+    document.getElementById("runBtn").addEventListener("click", () => {
+      const btn = document.getElementById("runBtn");
+      btn.textContent = "分析中...";
+      btn.disabled = true;
+      setTimeout(() => {
+        btn.textContent = "运行 AI 分析";
+        btn.disabled = false;
+        renderAll();
+      }, 500);
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
