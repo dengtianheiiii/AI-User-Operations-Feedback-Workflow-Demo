@@ -1,0 +1,21 @@
+{
+  "name": "ai-user-ops-workflow-demo",
+  "version": "2.0.0",
+  "description": "AI 用户反馈自动化分析工作流 Demo，支持飞书多维表格、大模型分析和 CSV 备用导入。",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js"
+  },
+  "keywords": [
+    "user-operations",
+    "feedback-analysis",
+    "feishu",
+    "ai-workflow"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.18.3"
+  }
+}

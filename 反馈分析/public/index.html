@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI 用户反馈自动化分析工作流</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">AI 用户运营工作流</div>
+      <div class="brand-sub">反馈收集、AI 分析、运营日报</div>
+      <nav class="nav" aria-label="功能导航">
+        <button class="nav-item active" data-view="dashboard">反馈分析看板</button>
+        <button class="nav-item" data-view="segments">用户分层</button>
+        <button class="nav-item" data-view="report">运营日报</button>
+        <button class="nav-item" data-view="demand">需求池沉淀</button>
+      </nav>
+      <div class="side-note">
+        面试展示重点：把零散用户反馈整理成分类、优先级、负责人和可跟进动作。
+      </div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div>
+          <h1>AI 用户反馈自动化分析工作流</h1>
+          <p class="subtitle">支持飞书多维表格同步、CSV 备用导入、大模型分析和规则兜底，适合产品/用户运营面试展示。</p>
+        </div>
+        <div class="actions">
+          <button id="syncBtn" class="primary">同步飞书数据</button>
+          <button id="analyzeBtn">运行 AI 分析</button>
+          <label class="upload-btn">
+            导入 CSV
+            <input id="csvInput" type="file" accept=".csv,text/csv">
+          </label>
+        </div>
+      </header>
+
+      <section class="flow">
+        <div class="flow-step"><span>1</span><strong>反馈收集</strong><p>App、社群、客服、问卷、活动评论进入统一表格。</p></div>
+        <div class="flow-step"><span>2</span><strong>AI 结构化</strong><p>识别分类、情绪、用户阶段、优先级和负责人。</p></div>
+        <div class="flow-step"><span>3</span><strong>运营动作</strong><p>生成引导优化、召回触达、活动改进等建议。</p></div>
+        <div class="flow-step"><span>4</span><strong>日报复盘</strong><p>汇总高频问题、风险反馈和待跟进事项。</p></div>
+      </section>
+
+      <div id="status" class="status">正在加载数据...</div>
+
+      <section class="kpis">
+        <div class="panel"><div class="kpi-label">反馈总数</div><div class="kpi-value" id="totalCount">0</div></div>
+        <div class="panel"><div class="kpi-label">重点反馈 P0/P1</div><div class="kpi-value" id="p1Count">0</div></div>
+        <div class="panel"><div class="kpi-label">负面反馈占比</div><div class="kpi-value" id="negativeRate">0%</div></div>
+        <div class="panel"><div class="kpi-label">覆盖用户阶段</div><div class="kpi-value" id="stageCount">0</div></div>
+        <div class="panel"><div class="kpi-label">需求池条目</div><div class="kpi-value" id="demandCount">0</div></div>
+      </section>
+
+      <section id="dashboardView" class="view active">
+        <div class="layout">
+          <div class="panel">
+            <div class="section-head">
+              <h2>用户反馈分析表</h2>
+              <div class="filters">
+                <select id="priorityFilter"><option value="">全部优先级</option></select>
+                <select id="stageFilter"><option value="">全部用户阶段</option></select>
+                <select id="categoryFilter"><option value="">全部分类</option></select>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th><th>来源</th><th>用户阶段</th><th class="feedback-col">原始反馈</th><th>AI 分类</th><th>情绪</th><th>优先级</th><th>负责人</th><th>运营动作建议</th>
+                  </tr>
+                </thead>
+                <tbody id="feedbackRows"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="side-stack">
+            <div class="panel"><h2>问题分类分布</h2><div id="categoryChart" class="chart"></div></div>
+            <div class="panel"><h2>用户阶段分布</h2><div id="stageChart" class="chart"></div></div>
+            <div class="panel"><h2>沉淀标签</h2><div id="tagCloud" class="tag-cloud"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="segmentsView" class="view">
+        <div class="panel">
+          <div class="section-head"><h2>用户分层运营动作</h2><p>按用户阶段看主要问题和下一步动作。</p></div>
+          <div id="segmentCards" class="cards"></div>
+        </div>
+      </section>
+
+      <section id="reportView" class="view">
+        <div class="layout single">
+          <div class="panel">
+            <div class="section-head"><h2>运营日报摘要</h2><button id="refreshReportBtn">重新生成日报</button></div>
+            <div id="reportList" class="report"></div>
+          </div>
+          <div class="panel">
+            <h2>重点问题</h2>
+            <div id="keyIssues" class="issue-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="demandView" class="view">
+        <div class="panel">
+          <div class="section-head"><h2>需求池沉淀</h2><p>P2/P3、长期建议和体验优化会沉淀在这里。</p></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>需求来源</th><th>用户阶段</th><th>需求/问题摘要</th><th>优先级</th><th>负责人</th><th>建议动作</th></tr></thead>
+              <tbody id="demandRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

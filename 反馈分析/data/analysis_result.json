@@ -1,0 +1,137 @@
+[
+  {
+    "id": "U001",
+    "category": "新手引导",
+    "priority": "P1",
+    "sentiment": "负面",
+    "owner": "产品",
+    "summary": "新用户注册后缺少明确的首步引导。",
+    "action": "优化首屏任务路径，增加新手引导卡片和默认推荐动作。"
+  },
+  {
+    "id": "U002",
+    "category": "活动规则",
+    "priority": "P2",
+    "sentiment": "负面",
+    "owner": "运营",
+    "summary": "活动规则理解成本较高，影响用户参与。",
+    "action": "将活动规则拆成三步说明，增加示例图和参与进度提示。"
+  },
+  {
+    "id": "U003",
+    "category": "会员权益",
+    "priority": "P1",
+    "sentiment": "负面",
+    "owner": "产品",
+    "summary": "付费后权益入口不明显，降低会员感知。",
+    "action": "在会员购买成功页和个人中心增加权益入口与权益说明。"
+  },
+  {
+    "id": "U004",
+    "category": "消息推送",
+    "priority": "P1",
+    "sentiment": "负面",
+    "owner": "运营",
+    "summary": "推送频率和内容匹配度影响用户留存。",
+    "action": "按用户兴趣标签调整推送策略，降低低相关推送频次。"
+  },
+  {
+    "id": "U005",
+    "category": "新手任务",
+    "priority": "P2",
+    "sentiment": "中性",
+    "owner": "运营",
+    "summary": "新人任务奖励有吸引力，但路径反馈不足。",
+    "action": "增加任务进度条和下一步提示，缩短关键任务链路。"
+  },
+  {
+    "id": "U006",
+    "category": "搜索体验",
+    "priority": "P1",
+    "sentiment": "负面",
+    "owner": "产品",
+    "summary": "搜索结果相关性不足，影响内容发现效率。",
+    "action": "收集高频搜索词，优化标签匹配和搜索排序规则。"
+  },
+  {
+    "id": "U007",
+    "category": "会员运营",
+    "priority": "P2",
+    "sentiment": "中性",
+    "owner": "运营",
+    "summary": "会员成长体系和付费价值感不够清晰。",
+    "action": "设计会员等级权益页，增加专属福利和成长进度展示。"
+  },
+  {
+    "id": "U008",
+    "category": "用户召回",
+    "priority": "P2",
+    "sentiment": "中性",
+    "owner": "运营",
+    "summary": "活动后缺少持续触达，导致用户沉默。",
+    "action": "建立活动后7天召回链路，推送相关活动和内容推荐。"
+  },
+  {
+    "id": "U009",
+    "category": "内容推荐",
+    "priority": "P1",
+    "sentiment": "负面",
+    "owner": "产品",
+    "summary": "内容标签颗粒度不足，影响推荐准确性。",
+    "action": "细化内容标签体系，增加用户兴趣选择和反馈入口。"
+  },
+  {
+    "id": "U010",
+    "category": "活动转化",
+    "priority": "P2",
+    "sentiment": "中性",
+    "owner": "运营",
+    "summary": "活动奖品发放节点不清楚，影响转化信任。",
+    "action": "在活动页增加奖品发放时间、进度状态和常见问题。"
+  },
+  {
+    "id": "U011",
+    "category": "性能体验",
+    "priority": "P1",
+    "sentiment": "负面",
+    "owner": "研发",
+    "summary": "页面加载慢导致用户直接退出。",
+    "action": "排查核心页面加载耗时，补充性能监控和降级方案。"
+  },
+  {
+    "id": "U012",
+    "category": "内容管理",
+    "priority": "P3",
+    "sentiment": "正面",
+    "owner": "产品",
+    "summary": "用户希望收藏内容可以自动专题化。",
+    "action": "沉淀为需求池，评估收藏夹标签和自动分组功能。"
+  },
+  {
+    "id": "U013",
+    "category": "会员续费",
+    "priority": "P2",
+    "sentiment": "中性",
+    "owner": "运营",
+    "summary": "会员到期提醒过晚，影响续费决策。",
+    "action": "设置到期前7天、3天、1天分层提醒，并展示续费权益。"
+  },
+  {
+    "id": "U014",
+    "category": "功能触达",
+    "priority": "P2",
+    "sentiment": "中性",
+    "owner": "运营",
+    "summary": "沉默用户不了解产品新功能，缺少回访触达。",
+    "action": "建立新功能月报和沉默用户召回内容包。"
+  },
+  {
+    "id": "U015",
+    "category": "裂变活动",
+    "priority": "P2",
+    "sentiment": "中性",
+    "owner": "运营",
+    "summary": "邀请奖励进度不可见，影响裂变活动完成率。",
+    "action": "增加邀请进度页和奖励到账通知，提升用户确定感。"
+  }
+]
